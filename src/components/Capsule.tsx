@@ -93,7 +93,7 @@ export function Capsule({
       }
       if (changed) root.setAttribute("d", wavePath(levels))
       clearTimeout(timer)
-      if (moving) timer = window.setTimeout(() => draw(), data ? 140 : 31)
+      if (moving) timer = window.setTimeout(() => draw(), data ? 140 : 34)
     }
     if (!t.playing) draw()
     const off = t.playing

@@ -20,6 +20,7 @@ import {
 } from "lucide-react"
 import { Settings } from "./pages/Settings"
 import { Mini } from "./components/Mini"
+import { readDisplay } from "./services/display"
 import { Cinema } from "./components/Cinema"
 import { Icon } from "./components/Controls"
 import { apply, call, drag, mini, send } from "./services"
@@ -43,7 +44,9 @@ function App() {
   const [sing, setSing] = useState(false)
   async function immersive(value: boolean) {
     try {
-      await call("immersive", value)
+      const display = readDisplay()
+      await call("immersive", value ? display.monitor : false)
+      setSing(value && display.layout === "lyrics")
       setCinema(value)
     } catch {
       message("window")
@@ -245,6 +248,7 @@ function App() {
         {(cinema || sing) && config && track ? (
           <>
             <Cinema
+              immersive={cinema}
               t={track}
               tr={tr}
               glass={config.glass}

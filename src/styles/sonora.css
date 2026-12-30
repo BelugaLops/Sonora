@@ -340,3 +340,159 @@ header .quick-title {
     width: 23px;
   }
 }
+.scene-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-inline: 1px solid #fff2;
+  padding-inline: 14px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.scene-picker svg {
+  width: 16px;
+}
+.scene-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.scene-picker:focus-within {
+  outline: 2px solid var(--so-light);
+  border-radius: 12px;
+}
+.cinema[data-orientation="vertical"] {
+  padding: 4vh 6vw 7vh;
+  gap: 2vh;
+}
+.cinema[data-orientation="vertical"] .art-stage {
+  padding-block: 2vh;
+}
+.cinema[data-orientation="vertical"] .deck:has(.capsule) {
+  width: min(100%, 80vh);
+  max-width: 100%;
+}
+.cinema[data-orientation="vertical"] .deck:has(.capsule) strong {
+  font-size: clamp(22px, min(5vw, 4vh), 62px);
+  line-height: 1.13;
+}
+.cinema[data-orientation="vertical"] .deck small {
+  font-size: clamp(15px, 2.65vw, 30px);
+  margin-top: 1vh;
+}
+.cinema[data-orientation="vertical"] .deck .capsule {
+  --orb: clamp(36px, min(7vw, 6vh), 76px);
+  gap: 1.35vw;
+  margin-top: 3vh;
+  padding: 1.5vw 2vw;
+}
+.cinema[data-orientation="vertical"] .deck .jump {
+  width: clamp(24px, 5vw, 55px);
+}
+.cinema[data-orientation="vertical"] .lyrics {
+  width: 100%;
+  padding: 2vh 5vw;
+}
+.cinema[data-orientation="vertical"] .verse {
+  font-size: clamp(22px, min(6vw, 4vh), 70px);
+  line-height: 1.16;
+}
+.cinema[data-layout="album"] .art-stage:has([data-fit="wide"]) {
+  container-type: size;
+}
+.cinema[data-layout="album"] .master[data-fit="wide"] {
+  position: static;
+  width: min(100cqw, var(--aw), calc(100cqh * var(--ratio)));
+  height: auto;
+  aspect-ratio: var(--ratio);
+  z-index: auto;
+  overflow: hidden;
+  border-radius: 22px;
+  box-shadow: 0 18px 54px #0005;
+}
+.cinema[data-layout="album"] .master[data-fit="wide"] img {
+  object-fit: contain;
+}
+.cinema[data-layout="cinematic"] .art-stage {
+  padding: 0;
+}
+.cinema[data-layout="cinematic"][data-idle="true"]
+  .art-stage:not(:has([data-fit="wide"])) {
+  position: absolute;
+  inset: 5%;
+  width: 90%;
+  transform: none;
+}
+[data-spectrum="true"]
+  .cinema[data-layout="spectrum"]:has(.capsule)
+  .art-stage {
+  display: none;
+}
+[data-spectrum="true"] .cinema[data-layout="spectrum"] .deck:has(.capsule) {
+  width: min(92vw, 1100px);
+  margin: auto 0;
+}
+[data-spectrum="true"] .cinema[data-layout="spectrum"] .deck .capsule {
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  justify-content: center;
+  gap: 1.4vw;
+  border-radius: clamp(24px, 4vw, 56px);
+  padding: 3vw;
+}
+[data-spectrum="true"] .cinema[data-layout="spectrum"] .deck .wave {
+  grid-area: 1/1/2/-1;
+  width: min(67vw, 840px);
+  height: min(32vh, 48vw);
+  margin: auto;
+}
+[data-spectrum="true"] .cinema[data-layout="spectrum"] .deck .wave svg {
+  height: 100%;
+}
+[data-spectrum="true"] .cinema[data-layout="spectrum"] .deck .wave input {
+  height: 100%;
+}
+[data-spectrum="true"] .cinema[data-layout="spectrum"] .deck .capsule time {
+  grid-column: 4;
+  justify-self: center;
+}
+@media (max-width: 620px) {
+  .cinema-top > span {
+    display: none;
+  }
+  .cinema-top {
+    justify-content: center;
+  }
+  .scene-picker {
+    padding-inline: 6px;
+  }
+  .scene-picker svg {
+    display: none;
+  }
+  .cinema[data-orientation="vertical"] {
+    padding-inline: 3vw;
+  }
+}
+@media (max-height: 680px) {
+  [data-spectrum="true"] .cinema[data-layout="spectrum"] .deck .capsule {
+    padding: 10px;
+    gap: 6px;
+  }
+  .cinema[data-orientation="vertical"] {
+    gap: 1vh;
+    padding-block: 2vh;
+  }
+}
+/* Paint only the moving graph. Keep the large glass surface static. */
+[data-spectrum="true"] .cinema[data-layout="spectrum"] .deck .capsule {
+  backdrop-filter: none;
+}
+.cinema[data-layout="spectrum"] .wave {
+  contain: layout paint;
+}
+.cinema[data-layout="spectrum"] [data-playing="true"] .wave svg {
+  transform: translateZ(0);
+}

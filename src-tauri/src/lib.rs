@@ -27,8 +27,6 @@ impl settings::Config {
     fn spectrum_ms(&self) -> u32 {
         if self.eco {
             50
-        } else if self.smooth_spectrum {
-            17
         } else {
             34
         }

@@ -53,6 +53,8 @@ fn configure(a: &AppHandle, c: Config) -> Result<(), String> {
     let _ = a.emit("config", &c);
     Ok(())
 }
+type ReturnWindow = (tauri::PhysicalPosition<i32>, tauri::PhysicalSize<u32>, bool);
+static RETURN_WINDOW: std::sync::Mutex<Option<ReturnWindow>> = std::sync::Mutex::new(None);
 fn dispatch(a: &AppHandle, label: &str, cmd: &str, data: Value) -> Result<Value, String> {
     let state = a.state::<State>();
     let w = a.get_window(label).ok_or("window")?;
@@ -94,9 +96,72 @@ fn dispatch(a: &AppHandle, label: &str, cmd: &str, data: Value) -> Result<Value,
             )
         }
         "start" => windows::open_service(a)?,
+        "displays" => {
+            let list: Vec<_> = w
+                .available_monitors()
+                .map_err(|_| "window")?
+                .into_iter()
+                .enumerate()
+                .filter_map(|(i, m)| {
+                    let id = m.name()?.clone();
+                    Some([
+                        id,
+                        format!("{} · {} × {}", i + 1, m.size().width, m.size().height),
+                    ])
+                })
+                .collect();
+            return Ok(json!(list));
+        }
         "immersive" => {
-            let enabled = data.as_bool().ok_or("invalid")?;
+            let enabled = data.is_string() || data.as_bool() == Some(true);
+            if let Some(id) = data.as_str().filter(|s| !s.is_empty()) {
+                if let Some(m) = w
+                    .available_monitors()
+                    .map_err(|_| "window")?
+                    .into_iter()
+                    .find(|m| m.name().is_some_and(|n| n == id))
+                {
+                    if w.current_monitor()
+                        .ok()
+                        .flatten()
+                        .and_then(|m| m.name().cloned())
+                        .as_deref()
+                        != Some(id)
+                    {
+                        let max = w.is_maximized().unwrap_or(false);
+                        if max {
+                            w.unmaximize().map_err(|_| "window")?;
+                        }
+                        let pos = w.outer_position().map_err(|_| "window")?;
+                        let size = w.inner_size().map_err(|_| "window")?;
+                        *RETURN_WINDOW.lock().unwrap() = Some((pos, size, max));
+                        w.set_size(tauri::PhysicalSize::new(
+                            size.width.min(m.size().width),
+                            size.height.min(m.size().height),
+                        ))
+                        .map_err(|_| "window")?;
+                        w.set_position(*m.position()).map_err(|_| "window")?;
+                    }
+                }
+            }
             w.set_fullscreen(enabled).map_err(|_| "window")?;
+            if !enabled {
+                if let Some((pos, size, max)) = RETURN_WINDOW.lock().unwrap().take() {
+                    if w.available_monitors().unwrap_or_default().iter().any(|m| {
+                        let p = m.position();
+                        pos.x + size.width as i32 > p.x
+                            && pos.y + size.height as i32 > p.y
+                            && pos.x < p.x + m.size().width as i32
+                            && pos.y < p.y + m.size().height as i32
+                    }) {
+                        let _ = w.set_position(pos);
+                        let _ = w.set_size(size);
+                        if max {
+                            let _ = w.maximize();
+                        }
+                    }
+                }
+            }
             if enabled {
                 if let Some(view) = a.get_webview("main") {
                     let _ = view.set_focus();

@@ -6,7 +6,7 @@
 
 ## Features
 
-- Switch between the library, immersive playback and a pin-able mini player.
+- Switch between the library, immersive playback and a pinnable mini player.
 - Seek on the spectrum, adjust volume and control playback with Windows media keys.
 - Follow timed lyrics when available or open an authorized local LRC file. The microphone icon toggles lyrics without microphone access.
 - Match glass controls to album colors. Small covers stay within their native resolution.
@@ -15,6 +15,21 @@
 ![Compact desktop player](docs/screenshots/mini.png)
 
 Screenshots use the actual UI components with fictional track metadata and built-in artwork.
+
+## Sonora Portrait Mode
+
+Open **Settings → Appearance** to choose an orientation, a default layout and a connected display. Save your changes and enter fullscreen. The orientation button cycles through automatic, landscape and portrait. The adjacent menu switches layouts. Preferences stay on your device. If a selected display is missing, Sonora uses the current display.
+
+| Layout | Playback view |
+| --- | --- |
+| Album | Framed artwork, metadata and floating controls |
+| Lyrics | Large synchronized lines when the service or an LRC file supplies timings |
+| Cinematic | Edge-to-edge artwork when resolution permits. Controls hide after four seconds of playback. Move the pointer to show them. |
+| Spectrum | An expanded frequency display using the same player and audio analyzer. Enable Liquid Glass and Audio Spectrum in Appearance. |
+
+<img src="docs/screenshots/portrait.png" width="270" alt="Portrait Spectrum layout with playback paused">
+
+Analysis is capped at 30 updates per second, or 20 in economy mode. No microphone or second playback session is required.
 
 ## Install the Windows beta
 

@@ -10,6 +10,12 @@ import {
   ArrowUpRight,
   Check,
 } from "lucide-react"
+import {
+  readDisplay,
+  saveDisplay,
+  layouts,
+  orientations,
+} from "../services/display"
 import { apply, call, send } from "../services"
 import { shortcut } from "../services/format"
 import type { Config, Text } from "../types"
@@ -28,6 +34,14 @@ export function Settings({
     [tab, select] = useState(0),
     [busy, wait] = useState(false),
     [confirm, ask] = useState(false)
+  const [display, setDisplay] = useState(readDisplay)
+  const [monitors, setMonitors] = useState<string[][]>([])
+  useEffect(() => {
+    if (tab === 1)
+      call<string[][]>("displays")
+        .then(setMonitors)
+        .catch(() => problem("window"))
+  }, [tab])
   function put<K extends keyof Config>(k: K, v: Config[K]) {
     set((o) => ({
       ...o,
@@ -116,6 +130,7 @@ export function Settings({
     wait(true)
     try {
       await call("save", c)
+      saveDisplay(display)
       exit()
     } catch (e) {
       problem(String(e))
@@ -192,6 +207,39 @@ export function Settings({
           )}
           {tab === 1 && (
             <>
+              {(["orientation", "layout", "monitor"] as const).map((key) => {
+                const title =
+                  key === "orientation"
+                    ? tr("Orientação", "Orientation")
+                    : key === "layout"
+                      ? "Sonora Portrait Mode"
+                      : tr("Monitor imersivo", "Immersive display")
+                const items =
+                  key === "orientation"
+                    ? orientations(tr)
+                    : key === "layout"
+                      ? layouts(tr)
+                      : [
+                          ["", tr("Monitor atual", "Current display")],
+                          ...monitors,
+                        ]
+                return row(
+                  title,
+                  <select
+                    aria-label={title}
+                    value={display[key]}
+                    onChange={(e) =>
+                      setDisplay({ ...display, [key]: e.target.value })
+                    }
+                  >
+                    {items.map(([v, l]) => (
+                      <option key={v} value={v}>
+                        {l}
+                      </option>
+                    ))}
+                  </select>,
+                )
+              })}
               {choose(
                 "theme",
                 tr("Tema dos painéis", "Panel theme"),
@@ -242,14 +290,6 @@ export function Settings({
                 tr(
                   "Com Liquid Glass, exibe as frequências permitidas pelo player, inclusive no modo econômico. Sem sinal, as barras ficam em repouso.",
                   "With Liquid Glass, shows frequencies available from the player, even in power saver. Bars rest without a signal.",
-                ),
-              )}
-              {toggle(
-                "smoothSpectrum",
-                tr("Espectro a 60 FPS", "60 FPS spectrum"),
-                tr(
-                  "Até 30 FPS por padrão. O modo econômico limita o espectro a 20 FPS.",
-                  "Up to 30 FPS by default. Power saver caps the spectrum at 20 FPS.",
                 ),
               )}
               {toggle("motion", tr("Animações suaves", "Smooth animations"))}

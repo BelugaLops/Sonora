@@ -6,6 +6,14 @@ import {
   useEffect,
   useCallback,
 } from "react"
+import { Monitor, Smartphone, ScreenShare, PanelsTopLeft } from "lucide-react"
+import {
+  readDisplay,
+  saveDisplay,
+  vertical,
+  layouts,
+  orientations,
+} from "../services/display"
 import { frameCover } from "../services/framing"
 import { Eye, EyeOff } from "lucide-react"
 import { Sing, Lyrics, MicButton } from "./Lyrics"
@@ -66,11 +74,13 @@ const Horizon = memo(function Horizon() {
   )
 })
 export function Cinema({
+  immersive = true,
   t,
   tr,
   glass,
   exit,
 }: {
+  immersive?: boolean
   t: Track
   tr: Text
   glass: boolean
@@ -82,7 +92,37 @@ export function Cinema({
   const [idle, setIdle] = useState(false)
   const [poster, show] = useState<HTMLImageElement>()
   const mount = useRef<HTMLDivElement>(null)
-  const { open } = useContext(Sing)
+  const { open, toggle } = useContext(Sing)
+  const [display, change] = useState(readDisplay)
+  const [portrait, orient] = useState(() =>
+    vertical(display.orientation, innerWidth, innerHeight),
+  )
+  useEffect(() => {
+    function resize() {
+      orient(vertical(display.orientation, innerWidth, innerHeight))
+    }
+    resize()
+    window.addEventListener("resize", resize)
+    return () => window.removeEventListener("resize", resize)
+  }, [display.orientation])
+  const layout = open
+    ? "lyrics"
+    : display.layout === "lyrics"
+      ? "album"
+      : display.layout
+  const modes = orientations(tr)
+  const index = modes.findIndex(([id]) => id === display.orientation)
+  const [cinemaHide, hideMovie] = useState(true)
+  const auto = layout === "cinematic" ? cinemaHide : hide
+  function update(key: "orientation" | "layout", value: string) {
+    const next = { ...display, [key]: value }
+    change(next)
+    saveDisplay(next)
+    if (key === "layout") {
+      if ((value === "lyrics") !== open) toggle()
+      if (value === "cinematic") hideMovie(true)
+    }
+  }
   const receive = useCallback((img?: HTMLImageElement) => show(img), [])
   useEffect(() => {
     const node = mount.current
@@ -113,7 +153,7 @@ export function Cinema({
   }, [poster])
   useEffect(() => {
     setIdle(false)
-    if (!hide || !t.playing || open) return
+    if (!auto || !t.playing || open) return
     let timer = 0
     function wake() {
       setIdle(false)
@@ -127,12 +167,17 @@ export function Cinema({
       clearTimeout(timer)
       events.forEach((e) => window.removeEventListener(e, wake))
     }
-  }, [hide, t.playing, open, t.title])
-  const autoLabel = hide
+  }, [auto, t.playing, open, t.title, layout])
+  const autoLabel = auto
     ? tr("Manter controles visíveis", "Keep controls visible")
     : tr("Ocultar controles após 4 s", "Hide controls after 4 s")
   return (
-    <main className={"cinema" + (open ? " singing" : "")} data-idle={idle}>
+    <main
+      className={"cinema" + (open ? " singing" : "")}
+      data-idle={idle}
+      data-orientation={portrait ? "vertical" : "horizontal"}
+      data-layout={layout}
+    >
       <Ambient art={t.art} fallback={t.fallback} show={receive} />
       {!poster && <Horizon />}
       <div className="shade" />
@@ -142,15 +187,47 @@ export function Cinema({
           Sonora
         </span>
         <div>
+          {immersive && (
+            <>
+              <Icon
+                name={tr("Orientação", "Orientation") + " · " + modes[index][1]}
+                click={() => update("orientation", modes[(index + 1) % 3][0])}
+              >
+                {index === 0 ? (
+                  <ScreenShare />
+                ) : index === 1 ? (
+                  <Monitor />
+                ) : (
+                  <Smartphone />
+                )}
+              </Icon>
+              <label className="scene-picker">
+                <PanelsTopLeft />
+                {layouts(tr).find(([id]) => id === layout)?.[1]}
+                <select
+                  aria-label={tr("Layout imersivo", "Immersive layout")}
+                  value={layout}
+                  onChange={(e) => update("layout", e.target.value)}
+                >
+                  {layouts(tr).map(([id, title]) => (
+                    <option key={id} value={id}>
+                      {title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
+          )}
           <Icon
             name={autoLabel}
-            active={hide}
+            active={auto}
             click={() => {
+              if (layout === "cinematic") return hideMovie(!auto)
               setHide(!hide)
               localStorage.setItem("hideDeck", hide ? "no" : "yes")
             }}
           >
-            {hide ? <EyeOff /> : <Eye />}
+            {auto ? <EyeOff /> : <Eye />}
           </Icon>
           <Icon name="Mini player" click={() => send("mini")}>
             <PictureInPicture2 />
@@ -169,6 +246,15 @@ export function Cinema({
       {open && (
         <Lyrics key={JSON.stringify([t.title, t.artist, t.ad])} t={t} tr={tr} />
       )}
+      {layout === "spectrum" &&
+        (!glass || document.documentElement.dataset.spectrum === "false") && (
+          <small>
+            {tr(
+              "Ative Liquid Glass e Espectro em Aparência",
+              "Enable Liquid Glass and Spectrum in Appearance",
+            )}
+          </small>
+        )}
       <div className="deck" key={t.title ? "track" : "empty"}>
         {t.title ? (
           <>
