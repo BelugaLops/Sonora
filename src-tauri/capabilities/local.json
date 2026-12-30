@@ -1,0 +1,1 @@
+{"identifier":"local","description":"Somente os painéis internos do Sonora","local":true,"webviews":["main","mini"],"permissions":["allow-desktop","core:event:allow-listen","core:event:allow-unlisten","core:window:allow-start-dragging"]}

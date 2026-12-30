@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>Sonora QA</title>
+<style>body{background:#19191e;color:white;font:18px system-ui}button{padding:16px}</style>
+<p>Teste local de transporte • PCM de diagnóstico • saída silenciada</p>
+<p id="measurement"></p>
+<ytmusic-player-page><button role="tab" aria-selected="true">Letras</button><ytmusic-lyrics-renderer><div data-start-ms="0"><span data-start-ms="0">Horizonte</span> <span data-start-ms="2000">aceso</span></div><div data-start-ms="4000">A rua ganha cor</div><div data-start-ms="8000">O dia atravessa a janela</div><div data-start-ms="12000">Silêncio no quintal</div><div data-start-ms="16000">O relógio marca o tempo</div><div data-start-ms="24000">O sol volta devagar</div><div data-start-ms="38000">Nuvens de papel</div><div data-start-ms="50000">Última linha do teste</div></ytmusic-lyrics-renderer></ytmusic-player-page>
+<ytmusic-player-bar><button class="previous-button">Anterior</button>
+<span class="title">PCM 1</span> <span class="byline">Teste • Local</span>
+<button class="next-button">Próxima</button></ytmusic-player-bar>
+<audio controls loop></audio><script>
+let i=1
+const m=document.querySelector('audio')
+const rate=48000, bytes=new ArrayBuffer(44+2*rate*60),d=new DataView(bytes)
+function put(n,str){for(const ch of str)d.setUint8(n++,ch.charCodeAt(0))}
+put(0,'RIFF');d.setUint32(4,bytes.byteLength-8,true);put(8,'WAVEfmt ');d.setUint32(16,16,true)
+d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true)
+put(36,'data');d.setUint32(40,bytes.byteLength-44,true)
+const hz=[94,1000,8000,0]
+for(let j=0;j<rate*60;j++){
+ const t=j/rate,f=hz[Math.floor(t/4)%4]
+ d.setInt16(44+j*2,300*Math.sin(2*Math.PI*f*t)*(.64+.36*Math.cos(4*Math.PI*t)),true)
+}
+let count=0,stamp=0
+const observed=new Map()
+const report=document.getElementById('measurement')
+report.textContent='Movimento reduzido: '+matchMedia('(prefers-reduced-motion: reduce)').matches
+window.addEventListener("error",e=>report.textContent=e.message)
+window.addEventListener('qa-spectrum',e=>{
+ const a=e.detail,now=performance.now(),t=m.currentTime
+ if(t%4>.45&&t%4<3.8) observed.set(hz[Math.floor(t/4)%4],a?1+a.indexOf(Math.max(...a)):0)
+ if(!stamp) stamp=now
+ count++
+ if(now-stamp>1000||!a){
+   report.textContent='FFT: '+[...observed].map(([f,b])=>f+' Hz = '+b).join(' / ')+' | '+Math.round(count*1000/(now-stamp))+' leituras/s'
+   count=0;stamp=now
+ }
+})
+m.src=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}))
+function change(n){document.querySelector('.title').textContent='PCM '+(i+=n);m.currentTime=0}
+document.querySelector('.next-button').onclick=()=>change(1)
+document.querySelector('.previous-button').onclick=()=>change(-1)
+</script>

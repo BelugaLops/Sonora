@@ -1,0 +1,126 @@
+.quick .capsule {
+  width: min(310px, 91%);
+}
+.capsule .mic[aria-pressed="true"],
+.deck > .mic[aria-pressed="true"] {
+  background: var(--so-light);
+  color: #17151e;
+}
+.deck > .mic {
+  border-radius: 24px;
+}
+.cinema.singing {
+  padding-block: 3vh;
+  gap: 1.6vh;
+}
+.singing .cinema-top {
+  margin-bottom: 0;
+}
+.singing .shade {
+  background: linear-gradient(165deg, #03020b84, #08060dc7);
+}
+.singing .deck .capsule {
+  margin-top: 9px;
+}
+.singing .deck .wave-label {
+  display: none;
+}
+.lyrics {
+  width: min(780px, 95%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 0;
+  flex: 1;
+  background:
+    linear-gradient(140deg, #ffffff12, #08091448),
+    color-mix(in srgb, var(--so-deep) 14%, #09081361);
+  border: 1px solid #ffffff28;
+  border-radius: 36px;
+  box-shadow:
+    inset 0 1px #ffffff1c,
+    0 12px 36px #0002;
+  padding: 10px 3vw;
+}
+.verse-list {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 12% 88%, transparent);
+  font-size: 16px;
+  color: #fffd;
+}
+.verse {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  height: 22%;
+  display: grid;
+  align-items: center;
+  font-weight: 650;
+  font-size: clamp(17px, min(3.5vw, 4.1vh), 44px);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  transform-origin: left center;
+  text-shadow: 0 1px 10px #0006;
+  overflow-wrap: anywhere;
+}
+.verse > div {
+  max-height: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+  padding-block: 2px;
+  white-space: pre-wrap;
+}
+.verse.current {
+  color: white;
+}
+.verse .lit {
+  color: var(--so-light);
+}
+.verse .pending {
+  opacity: 0.42;
+}
+.lyrics[data-run="true"] .verse {
+  transition:
+    transform 0.28s steps(8),
+    opacity 0.28s steps(8);
+}
+.lyrics[data-run="true"] .verse span {
+  transition: opacity 0.14s steps(4);
+}
+.lyric-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fffc;
+  font-size: 12px;
+}
+.lyric-tools button {
+  border-radius: 22px;
+  min-height: 28px;
+  background: #ffffff12;
+  padding: 5px 11px;
+}
+.lyric-tools svg {
+  height: 14px;
+  width: 14px;
+}
+[data-glass="false"] .lyrics {
+  background: #15151b;
+}
+@media (max-height: 650px) {
+  .singing .deck small,
+  .singing .deck strong {
+    display: none;
+  }
+  .singing .lyrics {
+    padding-block: 4px;
+  }
+  .singing .verse {
+    font-size: 17px;
+  }
+}

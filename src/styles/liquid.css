@@ -1,0 +1,269 @@
+/* The artwork palette is sampled once per cover. Blur is limited to the capsule. */
+.quick,
+.mini,
+.cinema {
+  --so-deep: #3e36c7;
+  --so-edge: #967af1;
+  --so-light: #d4ccff;
+}
+.capsule {
+  --orb: 44px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 15px;
+  color: white;
+  border: 1px solid #ffffff30;
+  border-top-color: #ffffff69;
+  border-bottom-color: #ffffff45;
+  border-radius: 999px;
+  background:
+    linear-gradient(
+      154deg,
+      #ffffff25 0%,
+      transparent 40%,
+      #ffffff0a 74%,
+      #ffffff26
+    ),
+    radial-gradient(
+      ellipse at 85% 110%,
+      color-mix(in srgb, var(--so-edge) 41%, transparent),
+      transparent 68%
+    ),
+    color-mix(in srgb, var(--so-deep) 24%, #10102194);
+  box-shadow:
+    inset 1px 1px 2px #ffffff25,
+    inset 0 -3px 7px #ffffff10,
+    0 8px 26px #05041440;
+}
+.capsule button {
+  height: var(--orb);
+  width: var(--orb);
+  min-height: 0;
+  padding: 0;
+  flex: none;
+  border-radius: 50%;
+  border: 0;
+  background: #ffffff20;
+  box-shadow: inset 0 1px 1px #ffffff38;
+}
+.capsule .orb {
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--so-light) 36%, var(--so-deep)),
+    color-mix(in srgb, var(--so-deep) 74%, #241d65)
+  );
+  box-shadow:
+    inset 0 1px 2px #ffffff54,
+    0 3px 10px #13102430;
+}
+.capsule button:hover:not(:disabled) {
+  filter: brightness(1.18);
+}
+.capsule button.more:hover {
+  background: #ffffff38;
+}
+.capsule button svg {
+  width: 48%;
+  height: 48%;
+}
+.orb svg {
+  fill: currentColor;
+  stroke-width: 1;
+  filter: drop-shadow(0 1px 2px #0004);
+}
+.orb .lucide-play {
+  margin-left: 6%;
+}
+.more[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.capsule time,
+.remaining {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.capsule time {
+  font-size: 21px;
+  letter-spacing: -0.6px;
+  line-height: 1;
+}
+.wave {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  height: var(--orb);
+  display: grid;
+  align-items: center;
+}
+.wave svg {
+  width: 100%;
+  height: 82%;
+  stroke: none;
+}
+.capsule .wave input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.wave input:disabled {
+  cursor: default;
+}
+.wave:has(:focus-visible) {
+  outline: 2px solid white;
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+.wave:hover svg {
+  opacity: 0.88;
+}
+.wave-label,
+.remaining {
+  font-size: 11px;
+  color: #ffffffbc;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+[data-motion="true"] .more svg {
+  transition: transform 0.22s ease;
+}
+.quick {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.handle:has(.quick) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.quick .haze {
+  display: none;
+}
+.quick-title {
+  max-width: 17vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: var(--dim);
+}
+.quick .capsule {
+  --orb: 26px;
+  gap: 9px;
+  padding: 4px 6px;
+  width: min(280px, 85%);
+  box-shadow: inset 1px 1px 3px #fff2;
+}
+.quick time {
+  font-size: 13px;
+}
+@media (max-width: 1080px) {
+  .quick-title {
+    display: none;
+  }
+}
+@media (max-width: 830px) {
+  .quick {
+    display: none;
+  }
+}
+[data-glass="true"] .icon,
+[data-glass="true"] .settings nav button {
+  border-radius: 999px;
+}
+[data-glass="true"] .settings .row {
+  border-radius: 21px;
+  box-shadow: inset 0 1px #ffffff0b;
+}
+[data-glass="true"] .cinema-top > div {
+  background: #130f1c66;
+  box-shadow: inset 0 1px #ffffff28;
+}
+.deck:has(.capsule) {
+  padding: 0;
+  width: clamp(380px, 38vw, 560px);
+  background: none;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  text-shadow: 0 1px 8px #0009;
+}
+.deck:has(.capsule) strong {
+  font-size: clamp(21px, 1.65vw, 29px);
+}
+.deck:has(.capsule) small {
+  margin-top: 4px;
+  color: #fffd;
+}
+.deck .capsule {
+  margin: 20px 0 6px;
+}
+[data-motion="true"] .deck .capsule {
+  backdrop-filter: blur(13px) saturate(130%);
+}
+.deck .capsule + .transport {
+  gap: 10px;
+}
+.deck .wave-label {
+  display: block;
+  margin-top: 6px;
+}
+[data-glass="true"] #root > .mini {
+  border-radius: 24px;
+  border-color: #ffffff3d;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--so-deep) 36%, #171421db),
+    #101019ce
+  );
+  box-shadow: inset 0 1px 1px #ffffff33;
+}
+.mini:has(.capsule) .minihead {
+  height: 29px;
+}
+.mini:has(.capsule) .summary {
+  height: 44px;
+}
+.mini:has(.capsule) .art {
+  width: 39px;
+  height: 39px;
+}
+.mini .capsule {
+  --orb: 32px;
+  margin: 5px -6px 0;
+  padding: 5px 6px;
+  gap: 10px;
+}
+.mini .capsule time {
+  font-size: 15px;
+}
+.mini .capsule + .transport {
+  height: 36px;
+}
+.mini:has(.more[aria-expanded="false"]) .summary {
+  height: 70px;
+}
+.mini .wave-label {
+  margin-left: 5px;
+  color: #ffffffa8;
+  font-size: 10px;
+}
+[data-glass="false"] #root > .mini,
+[data-glass="false"] .deck,
+[data-glass="false"] .cinema-top > div,
+[data-glass="false"] .cinema {
+  background: #16161e;
+  box-shadow: none;
+}
+[data-glass="false"] #root > .mini::after {
+  display: none;
+}
